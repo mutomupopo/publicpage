@@ -1,0 +1,2327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>南区・井土ヶ谷 休日預かり＆支援ガイド（中1・愛の手帳A2／小5きょうだい対応）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* 基本フォントとスマホでの横スクロール完全防止 */
+    html, body {
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 横スクロールピル用のスクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* タップ領域の最低サイズ保証 */
+    .tap-target {
+      min-height: 44px;
+    }
+    /* 下部セーフエリア対応 */
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased">
+
+  <!-- メインコンテナ（スマホ最適化・PC/タブレットでは最大768px中央寄せ） -->
+  <div class="max-w-3xl mx-auto min-h-screen flex flex-col relative pb-safe">
+
+    <!-- ヘッダー -->
+    <header class="bg-[#0F766E] text-white px-4 pt-4 pb-3 shadow-sm sticky top-0 z-30">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-medium bg-teal-900/50 text-teal-100 px-2.5 py-0.5 rounded-full mb-1">
+            横浜市南区・井土ヶ谷上町 ご家族専用
+          </span>
+          <h1 class="text-lg sm:text-xl font-bold leading-snug tracking-tight">
+            休日預かり・外出支援ガイド
+          </h1>
+        </div>
+        <button id="headerStarBtn" onclick="quickShowStarred()" class="tap-target px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-bold flex flex-col items-center justify-center shrink-0 transition">
+          <span class="text-amber-300 text-base leading-none">★ <span id="headerStarCount">0</span></span>
+          <span class="text-[11px] mt-0.5">候補一覧</span>
+        </button>
+      </div>
+      <p class="text-xs text-teal-100 mt-1 leading-relaxed">
+        長男（13歳・中1・発達障害＋愛の手帳A2）／次男（小5）対応
+      </p>
+    </header>
+
+    <!-- ==================== タブ1：施設・窓口 ==================== -->
+    <main id="tab-facilities" class="flex-1 px-3 sm:px-4 pt-3 space-y-3">
+      
+      <!-- 検索＆フィルタパネル -->
+      <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-3">
+        <!-- キーワード検索 -->
+        <div class="relative">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="施設名・地域（井土ヶ谷・蒔田）・特徴で検索"
+            class="w-full tap-target pl-11 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-[15px] focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:bg-white"
+          >
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-slate-400 hover:text-slate-600 flex items-center justify-center" aria-label="検索クリア">
+            ✕
+          </button>
+        </div>
+
+        <!-- カテゴリピル（横スクロール可能・全体横スクロールは発生させない） -->
+        <div>
+          <div class="text-xs font-bold text-slate-500 mb-1.5">カテゴリで選ぶ（左右にスライド）</div>
+          <div id="categoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+            <!-- JSで描画 -->
+          </div>
+        </div>
+
+        <!-- クイック絞り込みチップ（複数トグル可） -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-500">こだわり条件（複数選択OK）</span>
+            <button id="resetFiltersBtn" onclick="resetAllFilters()" class="hidden text-xs font-bold text-[#0F766E] underline py-1 px-1">
+              条件をリセット
+            </button>
+          </div>
+          <div id="quickChips" class="flex flex-wrap gap-1.5">
+            <!-- JSで描画 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- カテゴリ別の補足ガイドバナー（選択中カテゴリに応じて表示） -->
+      <div id="categoryHintBox" class="hidden bg-amber-50 border border-amber-200 text-amber-950 rounded-2xl p-3.5 text-[14px] leading-relaxed">
+      </div>
+
+      <!-- 件数表示とステータス絞り込み -->
+      <div class="flex items-center justify-between px-1">
+        <div class="text-sm font-bold text-slate-700">
+          該当 <span id="resultCount" class="text-lg text-[#0F766E]">51</span> 件
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label for="statusFilter" class="text-xs text-slate-500 font-medium">連絡状況:</label>
+          <select id="statusFilter" onchange="handleStatusFilterChange(this.value)" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2.5 py-2 min-h-[38px] text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0D9488]">
+            <option value="all">すべて表示</option>
+            <option value="未連絡">未連絡のみ</option>
+            <option value="電話済">電話済</option>
+            <option value="見学予定">見学予定</option>
+            <option value="登録済">登録済</option>
+            <option value="見送り">見送り・対象外</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 施設カード一覧 -->
+      <div id="facilityList" class="space-y-3.5 pb-4">
+        <!-- JSで全51件のカードを描画 -->
+      </div>
+    </main>
+
+    <!-- ==================== タブ2：料金・制度 ==================== -->
+    <main id="tab-pricing" class="hidden flex-1 px-3 sm:px-4 pt-3 space-y-4 pb-6">
+
+      <!-- 1. 利用時間別・1回あたりの基本料金シミュレーター -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+        <div>
+          <span class="inline-block text-xs font-bold bg-teal-50 text-[#0F766E] px-2.5 py-1 rounded-md mb-1">
+            時間タップで比較
+          </span>
+          <h2 class="text-lg font-bold text-slate-900">
+            利用時間別・1回あたりの基本料金シミュレーター
+          </h2>
+          <p class="text-[14px] text-slate-600 mt-1 leading-relaxed">
+            休日に預ける・付き添ってもらう時間を選ぶと、4つの制度の1回あたり自己負担目安（食費・交通費・加算等の実費を除く）を比較できます。
+          </p>
+        </div>
+
+        <!-- 時間選択ボタン -->
+        <div id="durationButtons" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <!-- JSで描画 -->
+        </div>
+
+        <!-- ハイライトメッセージ -->
+        <div id="simAdviceBanner" class="bg-[#FEF3C7] border border-amber-300 text-amber-950 rounded-xl p-3 text-[14px] font-medium leading-relaxed">
+        </div>
+
+        <!-- 横棒グラフ＋金額カード -->
+        <div id="simCards" class="space-y-3">
+          <!-- JSで描画 -->
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          ※移動支援・行動援護・日中一時支援は原則1割負担の目安額です。世帯の月額負担上限に達した後は、同月内の法定負担は0円になります（地域活動ホーム一時ケアは上限外の都度払い）。
+        </p>
+      </section>
+
+      <!-- 2. 世帯所得別の月額負担上限と「合算ルール」カード -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div>
+          <span class="inline-block text-xs font-bold bg-blue-50 text-[#2563EB] px-2.5 py-1 rounded-md mb-1">
+            家計を守る重要ルール
+          </span>
+          <h2 class="text-lg font-bold text-slate-900">
+            世帯所得別の月額上限と「合算ルール」
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-xs font-bold text-slate-500">非課税・生活保護世帯</div>
+            <div class="text-xl font-bold text-[#0F766E] mt-0.5">月額 0円</div>
+            <div class="text-xs text-slate-600 mt-1">法定サービス自己負担なし</div>
+          </div>
+          <div class="bg-teal-50/70 border-2 border-[#0D9488] rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#0F766E]">一般1（多くのご家庭）</span>
+              <span class="text-[11px] font-bold bg-[#0F766E] text-white px-2 py-0.5 rounded">目安</span>
+            </div>
+            <div class="text-xl font-bold text-[#0F766E] mt-0.5">月額 4,600円</div>
+            <div class="text-xs text-slate-700 mt-1">市民税所得割 28万円未満</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-xs font-bold text-slate-500">一般2</div>
+            <div class="text-xl font-bold text-slate-800 mt-0.5">月額 37,200円</div>
+            <div class="text-xs text-slate-600 mt-1">市民税所得割 28万円以上</div>
+          </div>
+        </div>
+
+        <!-- 合算の仕組み図解カード -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5 text-[15px]">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <span class="text-[#0F766E]">●</span> すでに平日の放デイを利用中のメリット
+          </div>
+          <p class="text-slate-700 leading-relaxed">
+            平日の放課後等デイサービスに加え、<strong>「休日の別事業所の放デイ」「行動援護」「短期入所（ショートステイ）」</strong>を追加しても、区役所へ<strong>『上限管理事務依頼届出書』</strong>を提出（または高額障害福祉サービス等給付費の障害児特例を適用）することで、法定1割負担の合計は<strong>世帯の月額上限（一般1なら月4,600円）以内</strong>に抑えられます。
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-sm">
+            <div class="bg-white p-2.5 rounded-lg border border-teal-200">
+              <div class="font-bold text-[#0F766E] text-xs mb-1">月額上限の「枠内」で合算・調整可</div>
+              <div class="text-slate-700 text-xs leading-relaxed">平日放デイ ＋ 休日放デイ ＋ 行動援護 ＋ 短期入所（福祉型）など</div>
+            </div>
+            <div class="bg-amber-50/70 p-2.5 rounded-lg border border-amber-200">
+              <div class="font-bold text-amber-900 text-xs mb-1">月額上限の「別枠」（都度払い等）</div>
+              <div class="text-amber-950 text-xs leading-relaxed">地域活動ホーム一時ケア（300円/時・受給者証枠を消費しない独自事業）、食費・交通費・おやつ等の実費</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 中1＋愛の手帳A2の追い風と「3つの落とし穴」アコーディオン -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div>
+          <span class="inline-block text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-md mb-1">
+            長男（中1・A2）の条件に特化
+          </span>
+          <h2 class="text-lg font-bold text-slate-900">
+            3つの追い風と「3つの落とし穴」
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">各項目をタップすると詳しい解説が開きます</p>
+        </div>
+
+        <div class="space-y-2.5" id="accordionContainer">
+          <!-- 追い風1 -->
+          <details class="group bg-teal-50/60 border border-teal-200 rounded-xl overflow-hidden" open>
+            <summary class="tap-target px-3.5 py-3 font-bold text-[15px] text-teal-950 flex items-center justify-between cursor-pointer list-none">
+              <span>追い風①：中学生から移動支援の制限が撤廃！</span>
+              <span class="text-teal-700 transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 text-[15px] text-slate-700 leading-relaxed border-t border-teal-100 pt-2.5">
+              小学生までは保護者の付添い不在理由が厳格ですが、<strong>中学生以上になると横浜市の移動支援（移動介護）で「付添い不在条件」が撤廃</strong>され、休日の余暇外出（電車・公園・ラポール・外食など）にガイドヘルパーと1対1で出かけられるようになります。
+            </div>
+          </details>
+
+          <!-- 追い風2 -->
+          <details class="group bg-teal-50/60 border border-teal-200 rounded-xl overflow-hidden">
+            <summary class="tap-target px-3.5 py-3 font-bold text-[15px] text-teal-950 flex items-center justify-between cursor-pointer list-none">
+              <span>追い風②：愛の手帳A2で「日中一時支援・緊急保護」が対象に</span>
+              <span class="text-teal-700 transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 text-[15px] text-slate-700 leading-relaxed border-t border-teal-100 pt-2.5">
+              愛の手帳A2（重度知的障害）をお持ちのため、横浜市の<strong>「日中一時支援」</strong>（4時間未満218円／4〜8時間436円の格安日帰り預かり）や、保護者急病・冠婚葬祭時の<strong>「緊急一時保護制度」</strong>の対象要件を満たします。
+            </div>
+          </details>
+
+          <!-- 追い風3 -->
+          <details class="group bg-teal-50/60 border border-teal-200 rounded-xl overflow-hidden">
+            <summary class="tap-target px-3.5 py-3 font-bold text-[15px] text-teal-950 flex items-center justify-between cursor-pointer list-none">
+              <span>追い風③：一時ケアへの送迎もヘルパー組み合わせOK</span>
+              <span class="text-teal-700 transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 text-[15px] text-slate-700 leading-relaxed border-t border-teal-100 pt-2.5">
+              地域活動ホーム（こむつみ・どんとこい等）の一時ケアには施設送迎がありませんが、移動支援の<strong>「通学通所支援」</strong>を組み合わせることで、自宅〜地域活動ホーム間の送迎をガイドヘルパーに依頼できます。次男の試合等で親が送迎できない休日に有効です。
+            </div>
+          </details>
+
+          <!-- 落とし穴1 -->
+          <details class="group bg-[#FEF3C7]/70 border border-amber-300 rounded-xl overflow-hidden" open>
+            <summary class="tap-target px-3.5 py-3 font-bold text-[15px] text-amber-950 flex items-center justify-between cursor-pointer list-none">
+              <span>⚠️ 落とし穴①：居宅介護は「親不在の留守番」が対象外</span>
+              <span class="text-amber-800 transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 text-[15px] text-slate-800 leading-relaxed border-t border-amber-200 pt-2.5">
+              自宅にヘルパーが来る「居宅介護（ホームヘルプ）」は、横浜市の基準上<strong>単なる留守番（保護者不在の見守り）には使えません</strong>。次男の用事で親が外出したい休日は、「一時ケア」「休日放デイ」「移動支援・行動援護（外へ出かける）」「日中一時支援」を選ぶのが正解です。
+            </div>
+          </details>
+
+          <!-- 落とし穴2 -->
+          <details class="group bg-[#FEF3C7]/70 border border-amber-300 rounded-xl overflow-hidden">
+            <summary class="tap-target px-3.5 py-3 font-bold text-[15px] text-amber-950 flex items-center justify-between cursor-pointer list-none">
+              <span>⚠️ 落とし穴②：予約は1〜2か月前＋事前の面談・体験が必須</span>
+              <span class="text-amber-800 transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 text-[15px] text-slate-800 leading-relaxed border-t border-amber-200 pt-2.5">
+              地域活動ホームや短期入所（すみれ園等）は<strong>利用の1〜2か月前に予約受付</strong>が始まり、初回利用までに「電話→面談→短時間の体験利用→契約・本登録」で1〜2か月かかります。お祖母様が預かれる今のうちに、複数施設へ登録だけ済ませておくことが最大の鍵です。
+            </div>
+          </details>
+
+          <!-- 落とし穴3 -->
+          <details class="group bg-[#FEF3C7]/70 border border-amber-300 rounded-xl overflow-hidden">
+            <summary class="tap-target px-3.5 py-3 font-bold text-[15px] text-amber-950 flex items-center justify-between cursor-pointer list-none">
+              <span>⚠️ 落とし穴③：放デイ増枠の基準と新調査票ルール</span>
+              <span class="text-amber-800 transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            <div class="px-3.5 pb-3.5 text-[15px] text-slate-800 leading-relaxed border-t border-amber-200 pt-2.5">
+              放課後等デイサービスの支給日数は原則「月22〜23日（当該月の日数−8日）」が基本です。親の都合のみでの増枠は認められにくく、<strong>本人の療育・生活習慣形成上の必要性</strong>として申請します（令和8年7月〜「5領域20項目調査票」の提出が必要）。日数が足りない休日は「一時ケア」や「移動支援・行動援護」を組み合わせます。
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 4. 5年後（18歳移行）の見通しカード -->
+      <section class="bg-gradient-to-br from-teal-900 to-[#0F766E] text-white rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full">5年後の安心見通し</span>
+          <h2 class="text-base sm:text-lg font-bold">18歳（高校卒業期）以降はどうなる？</h2>
+        </div>
+        <p class="text-[15px] text-teal-50 leading-relaxed">
+          18歳になると窓口が「こども家庭支援課」から同じ南区役所2階の<strong>「高齢・障害支援課（23番窓口）」</strong>へ移行します。
+        </p>
+        <div class="bg-white/10 rounded-xl p-3 text-[14px] text-white leading-relaxed">
+          <strong>★負担が大きく軽くなります：</strong><br>
+          在宅で18歳以上になると、障害福祉サービスの所得判定世帯が「保護者の収入」から<strong>「本人＋配偶者のみ」</strong>に切り替わります。ご本人が住民税非課税であれば、<strong>月額負担上限は「0円」</strong>へ下がります。中学生のうちから移動支援やショートステイに慣れておくと、18歳以降の生活介護・余暇への移行がとてもスムーズになります。
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== タブ3：やること ==================== -->
+    <main id="tab-todo" class="hidden flex-1 px-3 sm:px-4 pt-3 space-y-4 pb-6">
+      
+      <!-- 進捗バーカード -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-end justify-between mb-2">
+          <div>
+            <span class="text-xs font-bold text-[#0F766E]">お祖母様が元気なうちに少しずつ準備</span>
+            <h2 class="text-lg font-bold text-slate-900">3ステップ準備チェックリスト</h2>
+          </div>
+          <div class="text-right">
+            <span id="todoPercent" class="text-2xl font-bold text-[#0F766E]">0%</span>
+            <span id="todoFraction" class="text-xs text-slate-500 block">0 / 9 完了</span>
+          </div>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="todoProgressBar" class="h-full bg-[#0D9488] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- チェックリスト本体 -->
+      <div id="todoContainer" class="space-y-4">
+        <!-- JSでフェーズ1〜3を描画 -->
+      </div>
+    </main>
+
+    <!-- ==================== タブ4：LINE共有・保存 ==================== -->
+    <main id="tab-share" class="hidden flex-1 px-3 sm:px-4 pt-3 space-y-4 pb-6">
+      
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div>
+          <span class="inline-block text-xs font-bold bg-green-100 text-green-800 px-2.5 py-1 rounded-md mb-1">
+            夫婦・家族のトークにそのまま貼れる
+          </span>
+          <h2 class="text-lg font-bold text-slate-900">
+            LINE・メモ帳用 まとめテキスト作成
+          </h2>
+          <p class="text-[14px] text-slate-600 mt-1 leading-relaxed">
+            「★候補」にピン留めした施設・連絡ステータス・記入したメモ・やること進捗を自動で整理します（★候補が0件のときは、最優先で連絡すべき主要5窓口を自動出力します）。
+          </p>
+        </div>
+
+        <!-- ワンタップコピーボタン -->
+        <button onclick="copyShareText()" class="w-full tap-target py-3.5 px-4 rounded-xl bg-[#0F766E] hover:bg-teal-800 active:scale-[0.99] text-white font-bold text-[16px] shadow-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          </svg>
+          <span>LINE・メモ用にテキストをコピー</span>
+        </button>
+
+        <!-- プレビューテキストエリア -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="sharePreview" class="text-xs font-bold text-slate-500">送信テキストのプレビュー（手動編集も可）</label>
+            <button onclick="refreshSharePreview()" class="text-xs font-bold text-[#0F766E] underline py-1">最新状態に更新</button>
+          </div>
+          <textarea
+            id="sharePreview"
+            rows="13"
+            class="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 text-[14px] leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0D9488]"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- スマホへのHTMLファイル保存カード -->
+      <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">このガイドをスマホ本体に保存</h3>
+          <p class="text-[14px] text-slate-600 mt-1 leading-relaxed">
+            単体のHTMLファイル（<code>yokohama_minami_care_guide.html</code>）としてダウンロード保存しておくと、オフライン時やブラウザからいつでも開き直せます。
+          </p>
+        </div>
+        <button onclick="downloadSelfHtml()" class="w-full tap-target py-3 px-4 rounded-xl bg-white border-2 border-[#0F766E] text-[#0F766E] hover:bg-teal-50 font-bold text-[15px] flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
+          </svg>
+          <span>このガイドをHTMLファイルとして保存</span>
+        </button>
+      </section>
+
+      <!-- データ初期化（確認UI付き・confirm()不使用） -->
+      <section class="bg-slate-100 rounded-2xl p-4 border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-600">保存データ（候補・連絡状況・メモ・チェック）管理</span>
+          <button id="showResetConfirmBtn" onclick="toggleResetConfirm(true)" class="text-xs text-rose-700 underline font-medium py-1 px-2">
+            入力データを初期化
+          </button>
+        </div>
+        <div id="resetConfirmBox" class="hidden bg-white border border-rose-300 rounded-xl p-3 space-y-2.5">
+          <p class="text-xs text-rose-900 font-medium">
+            本当にすべての★候補・連絡状況・メモ・チェックリストを初期状態に戻しますか？
+          </p>
+          <div class="flex gap-2">
+            <button onclick="executeResetStorage()" class="flex-1 tap-target bg-rose-600 text-white text-xs font-bold rounded-lg py-2">初期化する</button>
+            <button onclick="toggleResetConfirm(false)" class="flex-1 tap-target bg-slate-200 text-slate-700 text-xs font-bold rounded-lg py-2">キャンセル</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-lg">
+      コピーしました！
+    </div>
+
+    <!-- ==================== 固定ボトムナビゲーション（4タブ） ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] bottom-nav-safe">
+      <div class="max-w-3xl mx-auto grid grid-cols-4">
+        <button onclick="switchTab('facilities')" id="nav-facilities" class="tap-target py-2 px-1 flex flex-col items-center justify-center text-[#0F766E] font-bold transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+          </svg>
+          <span class="text-[11px] leading-tight">施設・窓口</span>
+        </button>
+
+        <button onclick="switchTab('pricing')" id="nav-pricing" class="tap-target py-2 px-1 flex flex-col items-center justify-center text-slate-500 font-medium transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+          <span class="text-[11px] leading-tight">料金・制度</span>
+        </button>
+
+        <button onclick="switchTab('todo')" id="nav-todo" class="tap-target py-2 px-1 flex flex-col items-center justify-center text-slate-500 font-medium transition relative">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+          </svg>
+          <span class="text-[11px] leading-tight">やること</span>
+        </button>
+
+        <button onclick="switchTab('share')" id="nav-share" class="tap-target py-2 px-1 flex flex-col items-center justify-center text-slate-500 font-medium transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+          </svg>
+          <span class="text-[11px] leading-tight">LINE共有</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- ==================== アプリケーションスクリプト ==================== -->
+  <script>
+    // localStorageキー定義
+    const STORAGE_KEY = 'yokohama_minami_care_guide_v1';
+
+    // カテゴリ定義
+    const CATEGORIES = [
+      { id: 'all', label: 'すべて' },
+      { id: 'cat1', label: '①相談・行政', hint: '【相談・行政のポイント】18歳未満の支給申請（移動支援・行動援護・短期入所・日中一時支援・放デイ増枠）はすべて「南区こども家庭支援課（2階25番窓口）」が一本化窓口です。土日派遣できるヘルパー探しは「南区移動情報センター」への電話照会が最短です。' },
+      { id: 'cat2', label: '②一時ケア(地活ホーム)', hint: '【地域活動ホーム一時ケアのポイント】横浜市独自事業のため受給者証の日数枠を消費せず、事前登録のみで1時間300円程度から利用できます。居住区外（保土ケ谷区・港南区・西区）も登録相談が可能。送迎はありませんが移動支援「通学通所支援」でヘルパー送迎を組み合わせられます。' },
+      { id: 'cat3', label: '③休日放デイ', hint: '【休日営業の放デイのポイント】平日通っている事業所と「2か所併用」が可能です（同じ日に2か所利用は不可）。区役所へ「上限管理事務依頼届出書」を出せば、法定1割負担の合計は世帯月額上限（一般1なら月4,600円）内に収まります。' },
+      { id: 'cat4', label: '④外出(移動・行動援護)', hint: '【外出付き添いのポイント】中学生以上は移動支援の「付添い制限」が撤廃され、休日の余暇外出に利用可能です。飛び出し・パニック等の危険回避が必要な場合は「行動援護（月48時間枠）」も検討できます。日曜対応の空き事業所は南区移動情報センター(045-250-5260)で案内してもらえます。' },
+      { id: 'cat5', label: '⑤宿泊・日中一時', hint: '【短期入所・日中一時支援のポイント】愛の手帳A2（重度知的障害）があるため、格安の日帰り預かり「日中一時支援（4時間未満218円／4〜8時間436円＋実費）」の対象要件を満たします。宿泊ショートステイとあわせ、井土ヶ谷から最も近い児童施設は保土ケ谷区狩場町の「すみれ園」です。' },
+      { id: 'cat6', label: '⑥緊急・余暇・次男支援', hint: '【緊急・余暇・小5次男サポートのポイント】13歳長男を預けるだけでなく、小5次男の習い事・行事送迎を「横浜子育てサポートシステム（土日祝600円/時）」に頼んで親が長男と過ごす逆転活用も有効です。' }
+    ];
+
+    // クイック絞り込みチップ定義
+    const QUICK_FILTERS = [
+      { id: 'starred', label: '★候補のみ' },
+      { id: 'sunday', label: '日曜も対応' },
+      { id: 'near', label: '井土ヶ谷から近い' },
+      { id: 'pickup', label: '送迎あり' },
+      { id: 'stay', label: '宿泊可' },
+      { id: 'brother', label: '小5次男向け' }
+    ];
+
+    // 全51件の施設・窓口データ（URL・電話番号・住所・詳細を完全収録）
+    const FACILITIES = [
+      // ==================== カテゴリ①：相談・行政（1〜11） ====================
+      {
+        id: 1,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '南区福祉保健センター こども家庭支援課（子育て支援担当・2階25番窓口）',
+        url: 'https://www.city.yokohama.lg.jp/minami/madoguchi-shisetsu/kuyakusho/gyomuannai/kodomokatei.html',
+        address: '〒232-0024 横浜市南区浦舟町2-33 南区総合庁舎2階',
+        mapQuery: '横浜市南区浦舟町2-33 南区総合庁舎',
+        tel: '045-341-1152',
+        subTel: '',
+        tags: ['最重要窓口'],
+        flags: [],
+        points: [
+          '受付：月〜金 8:45〜17:00（祝・年末年始休、土曜開庁は非対応）',
+          '18歳未満の放デイ増枠・移動支援・行動援護・短期入所・日中一時支援・緊急一時保護のすべての一本化申請窓口',
+          'メール相談・問合せ：mn-kodomokatei@city.yokohama.lg.jp'
+        ]
+      },
+      {
+        id: 2,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '南区移動情報センター（南区社会福祉協議会）',
+        url: 'https://www.minami-shakyo.jp/work/idou/',
+        address: '〒232-0024 横浜市南区浦舟町3-46 浦舟複合福祉施設8階',
+        mapQuery: '横浜市南区浦舟町3-46 浦舟複合福祉施設',
+        tel: '045-250-5260',
+        subTel: '',
+        tags: ['外出支援マッチング'],
+        flags: [],
+        points: [
+          '受付：月〜金 9:00〜17:00（祝・年末年始休）',
+          '「中1男子・愛の手帳A2・土日祝に派遣可能なガイドヘルパー事業所」の空き案内窓口',
+          '利用料無料の「横浜市障害者ガイドボランティア」登録窓口も兼務'
+        ]
+      },
+      {
+        id: 3,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '南区基幹相談支援センター（地域活動ホーム どんとこい・みなみ）',
+        url: 'https://www.y-kyousei.or.jp/dontokoi/business/consultation',
+        address: '〒232-0033 横浜市南区中村町4-270-3',
+        mapQuery: '横浜市南区中村町4-270-3',
+        tel: '045-264-2866',
+        subTel: '',
+        tags: ['区総合相談', '行動障害体制'],
+        flags: [],
+        points: [
+          '南区の総合相談・緊急時地域生活支援拠点（地域資料上は要電話で365日24時間相談記載あり、最新体制は要確認）',
+          '強度行動障害等の専門的な地域相談に対応',
+          '※計画相談（受給者証プラン作成）の新規受入は市公表上「×」'
+        ]
+      },
+      {
+        id: 4,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '地域生活支援センター 南海（なみ）',
+        url: 'https://www.y-kyousei.or.jp/business/b-development',
+        address: '横浜市南区東蒔田町1-10（地下鉄吉野町駅近接）',
+        mapQuery: '横浜市南区東蒔田町1-10',
+        tel: '045-348-9035',
+        subTel: '045-350-8112',
+        tags: ['相談分室'],
+        flags: [],
+        points: [
+          '地域活動ホーム「どんとこい・みなみ」の相談支援分室',
+          '地域資料には 045-350-8112 の記載もあり（夜間は本体のどんとこい・みなみへ）'
+        ]
+      },
+      {
+        id: 5,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '相談支援事業所かもめ',
+        url: '',
+        address: '横浜市南区大岡1-61-31',
+        mapQuery: '横浜市南区大岡1-61-31',
+        tel: '090-9764-2149',
+        subTel: '',
+        tags: ['空き◎', '障害児相談支援'],
+        flags: [],
+        points: [
+          '指定障害児相談支援（受給者証の計画作成は自己負担無料）',
+          '横浜市公表の受入状況「◎（十分に空きあり）」の貴重な相談先',
+          '不在時は留守番電話にメッセージを残すと折返し対応'
+        ]
+      },
+      {
+        id: 6,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: 'YOUKI☆よこはま（指定障害児相談支援）',
+        url: 'https://youkiyokohama.jp/',
+        address: '横浜市南区井土ヶ谷下町37-9 鈴木商事第8ビル102',
+        mapQuery: '横浜市南区井土ヶ谷下町37-9',
+        tel: '045-308-5039',
+        subTel: '045-308-8320',
+        tags: ['井土ヶ谷至近', '空き△', '障害児相談支援'],
+        flags: ['near'],
+        points: [
+          '井土ヶ谷上町から至近の指定障害児相談支援事業所（計画作成無料）',
+          '横浜市公表の受入状況「△（随時相談可）」',
+          '同拠点で行動援護・移動支援ヘルパー事業所も併設'
+        ]
+      },
+      {
+        id: 7,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '合同会社木下相談室',
+        url: '',
+        address: '横浜市南区別所2-8-16 ビオーレハイム102',
+        mapQuery: '横浜市南区別所2-8-16',
+        tel: '045-326-6470',
+        subTel: '',
+        tags: ['障害児相談支援'],
+        flags: [],
+        points: [
+          '指定障害児相談支援（市公表の受入状況は「○」）',
+          '児童優先での受付だが、案内まで約1年待ちとの記載があるため待機状況を要確認'
+        ]
+      },
+      {
+        id: 8,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '計画相談のぞみ',
+        url: 'https://narugami.com/',
+        address: '横浜市南区南吉田町5-45-6 ジェミニ吉野町102号室',
+        mapQuery: '横浜市南区南吉田町5-45-6',
+        tel: '045-315-6326',
+        subTel: '',
+        tags: ['障害児相談支援'],
+        flags: [],
+        points: [
+          '指定障害児相談支援事業所（現在の新規受入状況は要確認）',
+          '同所在地に行動援護・居宅介護「のぞみ介護」を併設'
+        ]
+      },
+      {
+        id: 9,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: 'AIMコンサルテーションサポート',
+        url: 'http://aimconsapo.blog.fc2.com/',
+        address: '横浜市南区真金町2-22-15 ダイアパレス大通り公園401',
+        mapQuery: '横浜市南区真金町2-22-15',
+        tel: '045-231-1072',
+        subTel: '',
+        tags: ['要運営確認'],
+        flags: [],
+        points: [
+          '南区指定一覧に掲載あり（令和5年7月廃止記載の資料もあるため最新の運営状況を要確認）'
+        ]
+      },
+      {
+        id: 10,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '横浜市中部地域療育センター',
+        url: 'https://www.aoitori-y.jp/yokohama-central-ryoiku/',
+        address: '横浜市南区清水ヶ丘49',
+        mapQuery: '横浜市南区清水ヶ丘49 横浜市中部地域療育センター',
+        tel: '045-253-0358',
+        subTel: '',
+        tags: ['障害児相談支援'],
+        flags: [],
+        points: [
+          '南区等を担当する地域療育センター',
+          '診療・療育の主対象は0歳〜小学6年生のため、中学生の計画相談受入可否は要確認'
+        ]
+      },
+      {
+        id: 11,
+        cat: 'cat1',
+        catLabel: '①相談・行政',
+        name: '【5年後・18歳移行先】南区役所 高齢・障害支援課（障害者支援担当・2階23番窓口）',
+        url: 'https://www.city.yokohama.lg.jp/minami/madoguchi-shisetsu/kuyakusho/gyomuannai/koreishogai.html',
+        address: '〒232-0024 横浜市南区浦舟町2-33 南区総合庁舎2階',
+        mapQuery: '横浜市南区浦舟町2-33 南区総合庁舎',
+        tel: '045-341-1141',
+        subTel: '',
+        tags: ['18歳以降の窓口'],
+        flags: [],
+        points: [
+          '長男が18歳（高校卒業期）以降の成人サービス移行先窓口',
+          '在宅18歳以上で世帯範囲が「本人＋配偶者のみ」となり、本人非課税なら月額負担上限が0円へ下がる'
+        ]
+      },
+
+      // ==================== カテゴリ②：一時ケア（障害者地域活動ホーム）（12〜18） ====================
+      {
+        id: 12,
+        cat: 'cat2',
+        catLabel: '②一時ケア(地活ホーム)',
+        name: '南福祉ホームむつみ（一時ケア拠点：地域生活支援センター こむつみ）',
+        url: 'https://mfh-mutsumi.com/sien.htm',
+        address: '横浜市南区大岡3-7-5（こむつみ）／本体：南区別所1-15-22',
+        mapQuery: '横浜市南区大岡3-7-5',
+        tel: '045-873-9482',
+        subTel: '045-721-3171',
+        tags: ['井土ヶ谷至近', '宿泊可', '日曜余暇あり'],
+        flags: ['near', 'stay', 'sunday'],
+        points: [
+          '【南区最寄り】一時ケア 300円/時（4LDKの「こむつみ」で実施）、ショートステイ 2,200円/回（本体「むつみ」）',
+          '受給者証枠を消費しない事前登録制。利用希望日の2か月前から書面申請',
+          '土日に月1回の余暇支援も実施（土日祝の開所時間・食費詳細は電話で要確認）'
+        ]
+      },
+      {
+        id: 13,
+        cat: 'cat2',
+        catLabel: '②一時ケア(地活ホーム)',
+        name: '地域活動ホーム どんとこい・みなみ',
+        url: 'https://www.y-kyousei.or.jp/dontokoi/',
+        address: '〒232-0033 横浜市南区中村町4-270-3',
+        mapQuery: '横浜市南区中村町4-270-3',
+        tel: '045-264-2866',
+        subTel: '',
+        tags: ['南区拠点', '宿泊可', '余暇支援あり'],
+        flags: ['stay'],
+        points: [
+          '一時ケア（時間預かり）・ショートステイ（宿泊）・小中高生向け余暇活動支援を実施',
+          '南区基幹相談支援センター併設のため、家族全体の相談と同時の利用登録がスムーズ',
+          '料金・土日祝開所時間の詳細は要問合せ'
+        ]
+      },
+      {
+        id: 14,
+        cat: 'cat2',
+        catLabel: '②一時ケア(地活ホーム)',
+        name: 'ほどがや地域活動ホーム ゆめ（保土ケ谷区）',
+        url: 'https://www.e-hodogaya.org/S-shien.html',
+        address: '〒240-0005 横浜市保土ケ谷区神戸町140-2',
+        mapQuery: '横浜市保土ケ谷区神戸町140-2',
+        tel: '045-340-3360',
+        subTel: '',
+        tags: ['日曜も対応', '年中無休', '宿泊可'],
+        flags: ['sunday', 'stay'],
+        points: [
+          '【年中無休】一時ケア 9:00〜21:00（300円/時・30分150円、定員5名程度）',
+          'ショートステイ 16:00〜翌9:00（2,200円/泊、要受給者証）。食費別途・減免あり',
+          '井土ヶ谷上町からアクセスしやすい保土ケ谷区拠点。事前登録制・1か月前から電話予約（他区民の利用条件を要確認）'
+        ]
+      },
+      {
+        id: 15,
+        cat: 'cat2',
+        catLabel: '②一時ケア(地活ホーム)',
+        name: '港南中央地域活動ホーム そよかぜの家（港南区）',
+        url: 'https://www.soyokaze.or.jp/pages/107/',
+        address: '〒233-0003 横浜市港南区港南4-2-8（港南中央駅至近）',
+        mapQuery: '横浜市港南区港南4-2-8',
+        tel: '045-847-0230',
+        subTel: '',
+        tags: ['宿泊可', '他区近隣'],
+        flags: ['stay'],
+        points: [
+          '一時ケア 9:00〜17:00（20時まで応相談、300円/時）、ショート 17:00〜翌9:00（2,200円/泊、小学生以上）',
+          '食費目安：朝400円・昼500円・夕650円',
+          '手順：電話→書類→面談→体験利用→登録完了（土日祝休館規定・南区民の利用条件は要確認）'
+        ]
+      },
+      {
+        id: 16,
+        cat: 'cat2',
+        catLabel: '②一時ケア(地活ホーム)',
+        name: '障害者地域活動ホーム ほどがや希望の家（保土ケ谷区）',
+        url: 'https://kiten1981.com/hodogaya-kibounoie/',
+        address: '〒240-0003 横浜市保土ケ谷区天王町1-21',
+        mapQuery: '横浜市保土ケ谷区天王町1-21',
+        tel: '045-333-6964',
+        subTel: '',
+        tags: ['宿泊可', '他区近隣'],
+        flags: ['stay'],
+        points: [
+          '保土ケ谷区の一時ケア・ショートステイ実施拠点（事前登録制）',
+          '土日祝の対応時間・料金・南区民の登録条件は要確認'
+        ]
+      },
+      {
+        id: 17,
+        cat: 'cat2',
+        catLabel: '②一時ケア(地活ホーム)',
+        name: '港南地域活動ホーム ひの（港南区）',
+        url: 'https://www.hinohome-konan.com/',
+        address: '〒234-0051 横浜市港南区日野8-21-12',
+        mapQuery: '横浜市港南区日野8-21-12',
+        tel: '045-846-5784',
+        subTel: '',
+        tags: ['宿泊可', '余暇窓口'],
+        flags: ['stay'],
+        points: [
+          '一時ケア・ショートステイを実施',
+          '港南区の土日余暇訓練会（なずな会等）の案内窓口も兼ねる（他区利用条件は要問合せ）'
+        ]
+      },
+      {
+        id: 18,
+        cat: 'cat2',
+        catLabel: '②一時ケア(地活ホーム)',
+        name: '西区地域活動ホーム（西区）',
+        url: 'https://nishikukatsudohome.wixsite.com/kirin',
+        address: '〒220-0045 横浜市西区伊勢町3-133-5',
+        mapQuery: '横浜市西区伊勢町3-133-5',
+        tel: '045-243-0909',
+        subTel: '',
+        tags: ['宿泊可', '他区近隣'],
+        flags: ['stay'],
+        points: [
+          '南区に隣接する西区伊勢町の一時ケア・ショートステイ実施拠点',
+          '土日祝の開所時間および他区民の登録・予約条件は要確認'
+        ]
+      },
+
+      // ==================== カテゴリ③：休日営業の放課後等デイサービス（19〜26） ====================
+      {
+        id: 19,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: 'トイロ 蒔田',
+        url: 'https://toiro-houkago.com/maita/',
+        address: '〒232-0053 横浜市南区井土ヶ谷下町16-5 メゾン・ド トモヤス1F',
+        mapQuery: '横浜市南区井土ヶ谷下町16-5',
+        tel: '045-594-9073',
+        subTel: '',
+        tags: ['日曜も対応', '井土ヶ谷至近', '送迎あり'],
+        flags: ['sunday', 'near', 'pickup'],
+        points: [
+          '【希少な日曜営業】月〜日（土日祝含む・不定休あり）9:00〜18:00',
+          '送迎あり（南区の小中学校・特別支援学校・自宅）',
+          '小1〜高3対象。調理・工作・外出などの休日イベント多数。平日放デイとの併用候補筆頭'
+        ]
+      },
+      {
+        id: 20,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: 'ライズ児童デイサービス 蒔田駅前',
+        url: 'https://rise-kanagawa.com/maita-ekimae/',
+        address: '〒232-0016 横浜市南区宮元町3-53 ビクトリービル2F（蒔田駅徒歩1分）',
+        mapQuery: '横浜市南区宮元町3-53',
+        tel: '045-309-9042',
+        subTel: '',
+        tags: ['日曜も対応', '送迎あり'],
+        flags: ['sunday', 'pickup'],
+        points: [
+          '【日曜営業】土日祝受付 9:00〜18:00（学校休業日の提供時間 10:00〜16:15）',
+          '自宅への送迎あり',
+          '小・中・高校生対象（障害種別不問）、休日は外出レクや調理活動などを実施'
+        ]
+      },
+      {
+        id: 21,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: '放課後デイサービス toiro 吉野町',
+        url: 'https://toiro-houkago.com/yoshinomachi/',
+        address: '〒232-0005 横浜市南区白金町2-32 日神パレス吉野町209',
+        mapQuery: '横浜市南区白金町2-32',
+        tel: '045-325-9846',
+        subTel: '045-594-9073',
+        tags: ['日曜も対応', '送迎あり'],
+        flags: ['sunday', 'pickup'],
+        points: [
+          '【土日祝対応可】10:00〜18:00',
+          '送迎あり。小・中学生対象で外出イベントが豊富'
+        ]
+      },
+      {
+        id: 22,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: 'スイミーフレンズ井土ヶ谷（旧 YOUKI☆よこはま Jr.）',
+        url: 'https://www.swimmyfriends.info/',
+        address: '〒232-0053 横浜市南区井土ヶ谷下町37-9 鈴木商事第8ビル101・102',
+        mapQuery: '横浜市南区井土ヶ谷下町37-9',
+        tel: '045-315-3740',
+        subTel: '045-308-8320',
+        tags: ['井土ヶ谷至近', '送迎あり', '土祝営業', '行動障害対応'],
+        flags: ['near', 'pickup'],
+        points: [
+          '2025年2月に「YOUKI☆よこはまJr.」より事業譲渡された井土ヶ谷至近の事業所',
+          '旧情報では土曜・祝日 10:00〜16:30（日曜休）、多動・他害・自傷等の行動障害対応やヘルパー「YOUKI☆よこはま」との連携実績あり',
+          '事業譲渡後の最新の受入体制・休日営業時間を要確認'
+        ]
+      },
+      {
+        id: 23,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: 'ライズ児童デイサービス いどがや',
+        url: 'https://rise-kanagawa.com/idogaya/',
+        address: '〒232-0053 横浜市南区井土ヶ谷下町37-11 TOS井土ヶ谷ビル3F',
+        mapQuery: '横浜市南区井土ヶ谷下町37-11',
+        tel: '045-315-2891',
+        subTel: '',
+        tags: ['井土ヶ谷至近', '送迎あり', '土祝営業'],
+        flags: ['near', 'pickup'],
+        points: [
+          '井土ヶ谷駅徒歩5分で井土ヶ谷上町から非常に近い立地',
+          '土曜・祝日受付 9:00〜18:00、サービス提供 10:00〜16:15（日曜営業可否は要確認）',
+          '送迎あり。未就学〜高校生まで対応'
+        ]
+      },
+      {
+        id: 24,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: 'ウィズ・ユー蒔田',
+        url: 'https://www.with-ac.com/shisetu/maita/',
+        address: '〒232-0053 横浜市南区井土ヶ谷下町6-1 リバーサイド1F',
+        mapQuery: '横浜市南区井土ヶ谷下町6-1',
+        tel: '045-334-8089',
+        subTel: '',
+        tags: ['井土ヶ谷至近', '送迎あり', '土祝営業'],
+        flags: ['near', 'pickup'],
+        points: [
+          '土曜・祝日 10:30〜16:30（日曜定休）',
+          '南区送迎あり、1階バリアフリー施設（中学生・愛の手帳A2の受入実績・空き枠を要確認）'
+        ]
+      },
+      {
+        id: 25,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: 'アレッタ児童デイサービス 井土ヶ谷（1・2）',
+        url: 'https://aletta-day.com/about/',
+        address: '〒232-0072 横浜市南区永田東1-2-15 MSD井土ヶ谷1F・2F',
+        mapQuery: '横浜市南区永田東1-2-15',
+        tel: '045-341-0791',
+        subTel: '',
+        tags: ['井土ヶ谷至近', '土祝営業'],
+        flags: ['near'],
+        points: [
+          '井土ヶ谷駅近く（永田東1丁目）。土曜・祝日営業（日曜・年末年始定休）',
+          '送迎範囲および中学生・重度知的障害の受入実績・空き状況を要確認'
+        ]
+      },
+      {
+        id: 26,
+        cat: 'cat3',
+        catLabel: '③休日放デイ',
+        name: 'ワールドキッズ阪東橋教室（参考・要体制確認）',
+        url: 'https://worldkids.jp/classroom/bandobashi',
+        address: '横浜市南区真金町2-20-8',
+        mapQuery: '横浜市南区真金町2-20-8',
+        tel: '045-341-0244',
+        subTel: '',
+        tags: ['要運営確認'],
+        flags: [],
+        points: [
+          '一部ポータルに土日祝営業の記載がある一方、求人情報では土日休・児発管欠如減算の公表もあるため、検討時は最新の運営体制を直接要確認'
+        ]
+      },
+
+      // ==================== カテゴリ④：外出付き添い（移動支援・行動援護・ガイドボランティア）（27〜37） ====================
+      {
+        id: 27,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'YOUKI☆よこはま（行動援護・移動支援）',
+        url: 'https://youkiyokohama.jp/',
+        address: '〒232-0053 横浜市南区井土ヶ谷下町37-9 鈴木商事第8ビル102',
+        mapQuery: '横浜市南区井土ヶ谷下町37-9',
+        tel: '045-308-8320',
+        subTel: '',
+        tags: ['井土ヶ谷至近', '行動援護', '移動支援'],
+        flags: ['near'],
+        points: [
+          '行動援護・移動支援・居宅介護・障害児相談支援を一貫提供',
+          '井土ヶ谷上町から至近で、知的・発達障害児の休日外出同行の実績あり（土日祝の個別ヘルパー派遣枠を要確認）'
+        ]
+      },
+      {
+        id: 28,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'ヘルプステーション なごみ',
+        url: 'https://www.nagomi045.com/',
+        address: '横浜市中区伊勢佐木町2-66 満利屋ビル7F-2（南区蒔田町883記載データあり）',
+        mapQuery: '横浜市中区伊勢佐木町2-66',
+        tel: '045-341-0591',
+        subTel: '',
+        tags: ['障害児対応明記', '行動援護', '移動支援'],
+        flags: [],
+        points: [
+          '公式サイトで知的障害児・身体障害児対応を明記',
+          '移動介護（余暇外出）・通学通所支援（地活ホーム等への送迎）・行動援護に対応',
+          '主な対応エリア：南区・中区・港南区（土日祝のヘルパー派遣枠を要確認）'
+        ]
+      },
+      {
+        id: 29,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'ケアステーション かりん',
+        url: 'https://cs-karin.com/office/',
+        address: '〒221-0035 横浜市中区千歳町1-2 横浜THビル603',
+        mapQuery: '横浜市中区千歳町1-2',
+        tel: '045-513-6162',
+        subTel: '',
+        tags: ['日曜も対応', '年中無休', '移動支援'],
+        flags: ['sunday'],
+        points: [
+          '【年中無休・土日祝営業 8:30〜18:00】移動支援・居宅介護・介護タクシー対応',
+          '南区・保土ケ谷区エリアに対応（13歳障害児の受入および行動援護指定の有無は要確認）'
+        ]
+      },
+      {
+        id: 30,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'ヘルパーステーション スマイルアップ',
+        url: '',
+        address: '〒232-0067 横浜市南区弘明寺町字前田157',
+        mapQuery: '横浜市南区弘明寺町157',
+        tel: '045-341-4505',
+        subTel: '',
+        tags: ['障害児対象', '行動援護', '移動支援'],
+        flags: [],
+        points: [
+          '主対象に「障害児」を含む南区弘明寺の事業所',
+          '移動介護・通学通所支援・行動援護に対応。南区・保土ケ谷区・港南区エリア（事務所は平日・祝営業、土日の個別派遣可否を要確認）'
+        ]
+      },
+      {
+        id: 31,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'えがおの風',
+        url: 'https://www.tailwind-2022.com/',
+        address: '横浜市南区榎町2-51-1 市川貸家2階（蒔田駅徒歩5分）',
+        mapQuery: '横浜市南区榎町2-51-1',
+        tel: '045-341-3945',
+        subTel: '',
+        tags: ['行動援護', '移動支援'],
+        flags: [],
+        points: [
+          '蒔田エリア密着のヘルパー事業所',
+          '行動援護・移動支援（移動介護・通学通所）・居宅介護に対応（土日祝の個別派遣可否と障害児受入を要確認）'
+        ]
+      },
+      {
+        id: 32,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'のぞみ介護',
+        url: 'https://narugami.com/',
+        address: '〒232-0012 横浜市南区南吉田町5-45-6 ジェミニ吉野町102号室',
+        mapQuery: '横浜市南区南吉田町5-45-6',
+        tel: '045-315-6326',
+        subTel: '',
+        tags: ['行動援護', '相談併設'],
+        flags: [],
+        points: [
+          '行動援護・居宅介護・「計画相談のぞみ」併設',
+          '介護サービス情報公表上で土日祝の提供可能時間記載あり（障害児の行動援護・移動支援対応可否を要確認）'
+        ]
+      },
+      {
+        id: 33,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: '華寿苑 よこはま みなみ',
+        url: 'https://karinshoji.com/',
+        address: '横浜市南区宿町1-22 ポンドワール蒔田1階',
+        mapQuery: '横浜市南区宿町1-22',
+        tel: '090-5561-5871',
+        subTel: '',
+        tags: ['行動援護'],
+        flags: [],
+        points: [
+          '南区内指定の行動援護・居宅介護事業所（障害児受入・移動支援・土日派遣可否は要確認）'
+        ]
+      },
+      {
+        id: 34,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: '株式会社アイトラスト',
+        url: 'https://ai-trust.jp/',
+        address: '横浜市南区山谷82-4-703',
+        mapQuery: '横浜市南区山谷82-4',
+        tel: '045-253-6375',
+        subTel: '',
+        tags: ['行動援護'],
+        flags: [],
+        points: [
+          '南区内指定の行動援護・居宅介護事業所（障害児受入・移動支援・土日派遣可否は要確認）'
+        ]
+      },
+      {
+        id: 35,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'さざん花訪問介護事業所',
+        url: 'https://www.sazanka-yokohama.com/',
+        address: '横浜市南区睦町1-6-1 プラザセレス睦町IV301',
+        mapQuery: '横浜市南区睦町1-6-1',
+        tel: '045-877-5204',
+        subTel: '',
+        tags: ['行動援護'],
+        flags: [],
+        points: [
+          '南区内指定の行動援護・居宅介護事業所（障害児受入・移動支援・土日派遣可否は要確認）'
+        ]
+      },
+      {
+        id: 36,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: 'ミント',
+        url: '',
+        address: '横浜市南区日枝町3-87-1-1106',
+        mapQuery: '横浜市南区日枝町3-87-1',
+        tel: '045-264-2360',
+        subTel: '',
+        tags: ['行動援護'],
+        flags: [],
+        points: [
+          '南区内指定の行動援護・居宅介護・相談支援事業所（障害児受入・移動支援・土日派遣可否は要確認）'
+        ]
+      },
+      {
+        id: 37,
+        cat: 'cat4',
+        catLabel: '④外出(移動・行動援護)',
+        name: '横浜市障害者ガイドボランティア事業（横浜移動サービス協議会／南区移動情報センター）',
+        url: 'https://www.city.yokohama.lg.jp/kenko-iryo-fukushi/fukushi-kaigo/fukushi/annai/gaishutsu/shien/shokai.html',
+        address: '横浜市南区浦舟町3-46（南区窓口）',
+        mapQuery: '横浜市南区浦舟町3-46',
+        tel: '045-250-5260',
+        subTel: '045-212-2863',
+        tags: ['利用料無料', '日曜も対応'],
+        flags: ['sunday'],
+        points: [
+          '知的障害児も対象。地域の登録ボランティア（3親等内親族は不可）との日帰り余暇外出や通所送迎に利用可能',
+          'サービス利用料は無料（外出時の交通費・入場料等の実費のみ負担）',
+          '年度ごとの事前登録制。まずは南区移動情報センター(045-250-5260)へ相談'
+        ]
+      },
+
+      // ==================== カテゴリ⑤：福祉型短期入所（ショートステイ）・日中一時支援（38〜43） ====================
+      {
+        id: 38,
+        cat: 'cat5',
+        catLabel: '⑤宿泊・日中一時',
+        name: 'すみれ園（社会福祉法人光風会）',
+        url: 'https://www.kouhuu.jp/facility/sumire/',
+        address: '〒240-0025 横浜市保土ケ谷区狩場町200-6',
+        mapQuery: '横浜市保土ケ谷区狩場町200-6 すみれ園',
+        tel: '045-742-1252',
+        subTel: '',
+        tags: ['井土ヶ谷至近', '宿泊可', '日中一時支援'],
+        flags: ['near', 'stay'],
+        points: [
+          '【井土ヶ谷上町から最も近い福祉型障害児入所施設】短期入所（宿泊）と日中一時支援（日帰り）の両方を実施',
+          '日中一時支援1割目安：4時間未満218円／4〜8時間436円／8時間以上654円＋実費（愛の手帳A2で対象）',
+          '手順：電話連絡→見学・相談→契約後、2か月先の予約を月初（1〜7日）に受付。緊急時は要相談'
+        ]
+      },
+      {
+        id: 39,
+        cat: 'cat5',
+        catLabel: '⑤宿泊・日中一時',
+        name: '芹が谷やまゆり園（港南区・南区境界）',
+        url: 'https://www.shirane.or.jp/facilities/serigaya-yamayurien/',
+        address: '〒233-0006 横浜市港南区芹が谷2-3-1',
+        mapQuery: '横浜市港南区芹が谷2-3-1',
+        tel: '045-443-6890',
+        subTel: '',
+        tags: ['宿泊可'],
+        flags: ['stay'],
+        points: [
+          '南区との区界近くにある県立施設で知的障害者の短期入所を実施',
+          '18歳未満（中学1年生）の短期入所受入可否および日中一時支援の有無は要直接確認'
+        ]
+      },
+      {
+        id: 40,
+        cat: 'cat5',
+        catLabel: '⑤宿泊・日中一時',
+        name: 'ぶどうの実（社会福祉法人白根学園・旭区）',
+        url: 'https://www.shirane.or.jp/facilities/budounomi/',
+        address: '〒241-0005 横浜市旭区白根7-10-6',
+        mapQuery: '横浜市旭区白根7-10-6 ぶどうの実',
+        tel: '045-952-1753',
+        subTel: '',
+        tags: ['宿泊可', '日中一時支援'],
+        flags: ['stay'],
+        points: [
+          '主に知的障害児を対象とする福祉型障害児入所施設',
+          '短期入所（宿泊）・日中一時支援（日帰り）を実施（土日の受入可否・空き状況は要確認）'
+        ]
+      },
+      {
+        id: 41,
+        cat: 'cat5',
+        catLabel: '⑤宿泊・日中一時',
+        name: 'くるみ学園（社会福祉法人ル・プリ・旭区）',
+        url: 'https://le-pli.jp/facility/kurumigakuen-jido/',
+        address: '〒241-0812 横浜市旭区金が谷550',
+        mapQuery: '横浜市旭区金が谷550 くるみ学園',
+        tel: '045-951-1711',
+        subTel: '',
+        tags: ['宿泊可'],
+        flags: ['stay'],
+        points: [
+          '知的障害のある小・中・高校生を対象とする福祉型障害児入所施設・短期入所'
+        ]
+      },
+      {
+        id: 42,
+        cat: 'cat5',
+        catLabel: '⑤宿泊・日中一時',
+        name: 'ぽらいと・えき（社会福祉法人ル・プリ・泉区）',
+        url: 'https://le-pli.jp/facility/poraito-eki/',
+        address: '横浜市泉区下飯田町330',
+        mapQuery: '横浜市泉区下飯田町330',
+        tel: '045-804-6980',
+        subTel: '',
+        tags: ['宿泊可'],
+        flags: ['stay'],
+        points: [
+          '幼稚園〜高校生を対象とする福祉型障害児入所施設・短期入所'
+        ]
+      },
+      {
+        id: 43,
+        cat: 'cat5',
+        catLabel: '⑤宿泊・日中一時',
+        name: '横浜訓盲院（中区）',
+        url: 'https://yokohamakunmouin.com/',
+        address: '〒231-0847 横浜市中区竹之丸181',
+        mapQuery: '横浜市中区竹之丸181 横浜訓盲院',
+        tel: '045-641-3939',
+        subTel: '',
+        tags: ['宿泊可'],
+        flags: ['stay'],
+        points: [
+          '中区所在の福祉型障害児入所施設・短期入所（視覚障害以外の知的・発達障害児の受入可否は要確認）'
+        ]
+      },
+
+      // ==================== カテゴリ⑥：緊急時・休日余暇・小5次男サポート・民間シッター（44〜51） ====================
+      {
+        id: 44,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: '【小5次男向け逆転活用】横浜子育てサポートシステム 南区支部（はぐはぐの樹）',
+        url: 'https://www.haghagnoki.jp/pages/50/',
+        address: '横浜市南区通町4-115 アイルイン弘明寺2階',
+        mapQuery: '横浜市南区通町4-115',
+        tel: '045-731-2291',
+        subTel: '',
+        tags: ['小5次男向け', '日曜も対応'],
+        flags: ['brother', 'sunday'],
+        points: [
+          '受付：火〜土 9:00〜17:00。対象が小学6年生までのため13歳長男は対象外',
+          '【逆転の発想】小5の次男の習い事・行事送迎や留守番見守りを土日祝 600円/時（平日500円/時）で提供会員に依頼し、親が長男と自宅で落ち着いて過ごす運用が可能'
+        ]
+      },
+      {
+        id: 45,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: '緊急一時保護制度（病院入所：国際親善総合病院／家庭介護人派遣）',
+        url: 'https://www.city.yokohama.lg.jp/kenko-iryo-fukushi/fukushi-kaigo/fukushi/annai/zaitaku/riyo/ichiji.html',
+        address: '横浜市泉区西が岡1-28-1（国際親善総合病院）／申請：南区こども家庭支援課',
+        mapQuery: '横浜市泉区西が岡1-28-1 国際親善総合病院',
+        tel: '045-341-1152',
+        subTel: '045-671-2416',
+        tags: ['宿泊可', '緊急保護'],
+        flags: ['stay'],
+        points: [
+          '保護者の急病・入院・冠婚葬祭などの緊急時に、重度知的障害児（愛の手帳A2対象）を一時保護または介護人派遣',
+          '費用は世帯の所得税額に応じた負担＋食費等実費。平時のうちに南区こども家庭支援課へ事前登録の要否を確認しておくと安心'
+        ]
+      },
+      {
+        id: 46,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: 'ラポール上大岡（障害者スポーツ文化センター）',
+        url: 'https://yrf.jp/rapport/kamioooka',
+        address: '〒233-0002 横浜市港南区上大岡西1-6-1 ゆめおおおかオフィスタワー7F',
+        mapQuery: '横浜市港南区上大岡西1-6-1 ゆめおおおかオフィスタワー',
+        tel: '045-840-2151',
+        subTel: '',
+        tags: ['日曜も対応', '余暇スポット'],
+        flags: ['sunday'],
+        points: [
+          '井土ヶ谷駅から京急線でわずか2駅（上大岡駅直結）の好立地',
+          '平日・土曜 9:30〜21:00、日曜・祝日 9:30〜17:00（火曜休）',
+          '体育室・創作エリア等があり、雨の休日でもガイドヘルパーとのお出かけ先に最適'
+        ]
+      },
+      {
+        id: 47,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: '横浜ラポール（障害者スポーツ文化センター）',
+        url: 'https://yrf.jp/rapport/yokohama',
+        address: '〒222-0035 横浜市港北区鳥山町1752（新横浜駅無料送迎バスあり）',
+        mapQuery: '横浜市港北区鳥山町1752 横浜ラポール',
+        tel: '045-475-2001',
+        subTel: '',
+        tags: ['日曜も対応', '利用料無料', '余暇スポット'],
+        flags: ['sunday'],
+        points: [
+          'プール・ボウリング・体育室・グラウンド完備の大型施設。日曜・祝日も 9:30〜17:00 開館（第2火曜休）',
+          '障害児本人と介護人（2名まで）の施設個人利用は原則無料（ボウリング1ゲーム200円、駐車場も手帳提示で無料）'
+        ]
+      },
+      {
+        id: 48,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: '南区内 地域ケアプラザ 余暇支援（永田・大岡ほか全7か所）',
+        url: 'https://yoko-fukushi.or.jp/facility/nagata_care/',
+        address: '南区永田南2-16-31（永田）／南区大岡1-14-1（大岡）ほか',
+        mapQuery: '横浜市南区永田南2-16-31 永田地域ケアプラザ',
+        tel: '045-711-8611',
+        subTel: '045-743-6102',
+        tags: ['井土ヶ谷至近', '余暇支援'],
+        flags: ['near'],
+        points: [
+          '南区内7つの地域ケアプラザ（永田・大岡・清水ヶ丘・睦・浦舟・六ツ川・中村）で障害児者の余暇支援を実施',
+          '夏休み期間にはボランティア等と過ごす「みなみサマーフレンド」等も開催（主TEL:永田／サブTEL:大岡）'
+        ]
+      },
+      {
+        id: 49,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: 'きょうだい児支援（しぶほどラムネ／シブコト）',
+        url: 'https://sibkoto.org/event',
+        address: '保土ケ谷区ほか横浜市内会場',
+        mapQuery: '',
+        tel: '',
+        subTel: '',
+        tags: ['小5次男向け', '日曜も対応'],
+        flags: ['brother', 'sunday'],
+        points: [
+          '隣接する保土ケ谷区の「しぶほどラムネ」や、市内小1〜高3対象の「シブショップ」など、障害のある兄弟姉妹をもつ子ども向けイベント',
+          '小5の次男が同じ立場の仲間と安心して楽しみ、気持ちを話せる居場所として活用可能'
+        ]
+      },
+      {
+        id: 50,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: '一般社団法人横浜市自閉症協会（保護者ネットワーク）',
+        url: 'https://yokohama-yamabiko.org/',
+        address: '横浜市内',
+        mapQuery: '',
+        tel: '045-663-0019',
+        subTel: '',
+        tags: ['口コミ・家族会'],
+        flags: [],
+        points: [
+          '「NPO法人横浜市手をつなぐ育成会」と並び、南区・横浜市内のリアルな事業所評判や先輩保護者の休日乗り切り術を聞ける当事者家族団体'
+        ]
+      },
+      {
+        id: 51,
+        cat: 'cat6',
+        catLabel: '⑥緊急・余暇・次男支援',
+        name: '【最終手段】民間ベビーシッター（キッズライン／キズナシッター等）',
+        url: 'https://kidsline.me/sitter/kanagawa/141003',
+        address: '自宅派遣（Webマッチング）',
+        mapQuery: '',
+        tel: '',
+        subTel: '',
+        tags: ['日曜も対応'],
+        flags: ['sunday'],
+        points: [
+          '15歳まで対応・障害児支援経験のあるサポーターを検索可能・土日の単発依頼可',
+          '全額自費のため土日4時間で1.5万〜2万円以上が目安。公的枠がすべて埋まった緊急日の最終バックアップ（※フローレンス「ナンシー」は土日非対応のため不可）'
+        ]
+      }
+    ];
+
+    // 料金シミュレーター用データ
+    const SIM_DURATIONS = [
+      { key: '1', label: '1時間' },
+      { key: '2', label: '2時間' },
+      { key: '2.5', label: '2.5時間' },
+      { key: '3', label: '3時間' },
+      { key: '4', label: '4時間' },
+      { key: '5', label: '5時間' }
+    ];
+
+    const SIM_PRICES = {
+      '1':   { chikatsu: 300,  idou: 413,  koudou: 478,  nicchu: 218 },
+      '2':   { chikatsu: 600,  idou: 653,  koudou: 835,  nicchu: 218 },
+      '2.5': { chikatsu: 750,  idou: 739,  koudou: 991,  nicchu: 218 },
+      '3':   { chikatsu: 900,  idou: 826,  koudou: 1147, nicchu: 218 },
+      '4':   { chikatsu: 1200, idou: 997,  koudou: 1462, nicchu: 436 },
+      '5':   { chikatsu: 1500, idou: 1168, koudou: 1778, nicchu: 436 }
+    };
+
+    // やることチェックリスト定義
+    const TODO_PHASES = [
+      {
+        phase: 'フェーズ1：最初の1か月（相談と申請スタート）',
+        badge: 'STEP 1',
+        items: [
+          {
+            id: 'todo1',
+            text: '南区こども家庭支援課（045-341-1152）へ電話し、移動支援（または行動援護）・日中一時支援・短期入所の申請と放デイ日数を相談',
+            tel: '045-341-1152',
+            telLabel: 'こども家庭支援課へ電話'
+          },
+          {
+            id: 'todo2',
+            text: '障害児相談支援事業所（かもめ 090-9764-2149 ／ YOUKI☆よこはま 045-308-5039 等）へ空き確認、またはセルフプラン方針を決定',
+            tel: '090-9764-2149',
+            telLabel: 'かもめへ電話'
+          },
+          {
+            id: 'todo3',
+            text: '南区移動情報センター（045-250-5260）へ電話し、土日祝に派遣可能なヘルパー事業所リストとガイドボランティア書類を入手',
+            tel: '045-250-5260',
+            telLabel: '移動情報センターへ電話'
+          }
+        ]
+      },
+      {
+        phase: 'フェーズ2：2〜3か月目（見学・事前登録・体験）',
+        badge: 'STEP 2',
+        items: [
+          {
+            id: 'todo4',
+            text: '地域活動ホーム「こむつみ（045-873-9482）」「どんとこい・みなみ（045-264-2866）」＋近隣区「ゆめ（045-340-3360）」等へ登録面談を申込',
+            tel: '045-873-9482',
+            telLabel: 'こむつみへ電話'
+          },
+          {
+            id: 'todo5',
+            text: '日曜営業の放デイ「トイロ蒔田」「ライズ蒔田駅前」や「スイミーフレンズ井土ヶ谷」等を見学・上限管理届を確認',
+            tel: '045-594-9073',
+            telLabel: 'トイロ蒔田へ電話'
+          },
+          {
+            id: 'todo6',
+            text: '最寄りの短期入所・日中一時支援「すみれ園（045-742-1252）」の見学・契約予約',
+            tel: '045-742-1252',
+            telLabel: 'すみれ園へ電話'
+          },
+          {
+            id: 'todo7',
+            text: '小5次男向けに「横浜子育てサポートシステム南区支部（045-731-2291）」の入会説明会を確認',
+            tel: '045-731-2291',
+            telLabel: '子育てサポートへ電話'
+          }
+        ]
+      },
+      {
+        phase: 'フェーズ3：4か月目〜（慣らし利用と緊急備え）',
+        badge: 'STEP 3',
+        items: [
+          {
+            id: 'todo8',
+            text: '祖母に頼めるうちに、月1〜2回の「短時間・慣らし利用」（一時ケアやヘルパー外出）を開始',
+            tel: '',
+            telLabel: ''
+          },
+          {
+            id: 'todo9',
+            text: '緊急一時保護制度・基幹相談支援センターの緊急連絡フローを家族（夫婦・祖母）で共有',
+            tel: '',
+            telLabel: ''
+          }
+        ]
+      }
+    ];
+
+    // 現在のUI状態
+    let currentTab = 'facilities';
+    let selectedCategory = 'all';
+    let activeQuickFilters = new Set();
+    let selectedStatusFilter = 'all';
+    let searchQuery = '';
+    let selectedDuration = '3';
+    let openMemoIds = new Set();
+
+    // ユーザー保存データ（localStorage同期）
+    let userState = {
+      starred: {},   // { [facilityId]: true }
+      statuses: {},  // { [facilityId]: '未連絡' | '電話済' | '見学予定' | '登録済' | '見送り' }
+      memos: {},     // { [facilityId]: string }
+      todos: {}      // { [todoId]: true }
+    };
+
+    // localStorage読み込み
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userState.starred = parsed.starred || {};
+          userState.statuses = parsed.statuses || {};
+          userState.memos = parsed.memos || {};
+          userState.todos = parsed.todos || {};
+        }
+      } catch (e) {
+        console.warn('localStorage読み込みエラー:', e);
+      }
+    }
+
+    // localStorage保存
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch (e) {
+        console.warn('localStorage保存エラー:', e);
+      }
+      updateHeaderStarCount();
+    }
+
+    // HTMLエスケープ処理
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ヘッダーの★件数バッジ更新
+    function updateHeaderStarCount() {
+      const count = Object.values(userState.starred).filter(Boolean).length;
+      document.getElementById('headerStarCount').textContent = count;
+    }
+
+    // ヘッダーの「★候補一覧」ボタン動作
+    function quickShowStarred() {
+      switchTab('facilities');
+      if (activeQuickFilters.has('starred') && activeQuickFilters.size === 1 && selectedCategory === 'all') {
+        activeQuickFilters.delete('starred');
+      } else {
+        selectedCategory = 'all';
+        activeQuickFilters.clear();
+        activeQuickFilters.add('starred');
+      }
+      renderCategoryPills();
+      renderQuickChips();
+      renderFacilities();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // タブ切り替え
+    function switchTab(tabName) {
+      currentTab = tabName;
+      const tabs = ['facilities', 'pricing', 'todo', 'share'];
+      tabs.forEach(t => {
+        const mainEl = document.getElementById(`tab-${t}`);
+        const navEl = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          mainEl.classList.remove('hidden');
+          navEl.classList.remove('text-slate-500', 'font-medium');
+          navEl.classList.add('text-[#0F766E]', 'font-bold');
+        } else {
+          mainEl.classList.add('hidden');
+          navEl.classList.remove('text-[#0F766E]', 'font-bold');
+          navEl.classList.add('text-slate-500', 'font-medium');
+        }
+      });
+
+      if (tabName === 'share') {
+        refreshSharePreview();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // カテゴリピル描画
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat.id;
+        const cls = active
+          ? 'bg-[#0F766E] text-white border-[#0F766E] shadow-sm'
+          : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100';
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="tap-target shrink-0 px-3.5 py-2 rounded-full border text-[14px] font-bold transition ${cls}"
+          >
+            ${escapeHtml(cat.label)}
+          </button>
+        `;
+      }).join('');
+
+      // カテゴリヒント表示制御
+      const hintBox = document.getElementById('categoryHintBox');
+      const catObj = CATEGORIES.find(c => c.id === selectedCategory);
+      if (catObj && catObj.hint) {
+        hintBox.textContent = catObj.hint;
+        hintBox.classList.remove('hidden');
+      } else {
+        hintBox.classList.add('hidden');
+      }
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderCategoryPills();
+      renderFacilities();
+    }
+
+    // クイック絞り込みチップ描画
+    function renderQuickChips() {
+      const container = document.getElementById('quickChips');
+      container.innerHTML = QUICK_FILTERS.map(chip => {
+        const active = activeQuickFilters.has(chip.id);
+        let activeCls = 'bg-[#0D9488] text-white border-[#0D9488]';
+        if (chip.id === 'sunday' && active) activeCls = 'bg-[#EA580C] text-white border-[#EA580C]';
+        if (chip.id === 'near' && active) activeCls = 'bg-[#2563EB] text-white border-[#2563EB]';
+        if (chip.id === 'starred' && active) activeCls = 'bg-amber-500 text-white border-amber-500';
+
+        const cls = active
+          ? `${activeCls} shadow-sm`
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+
+        return `
+          <button
+            onclick="toggleQuickFilter('${chip.id}')"
+            class="min-h-[40px] px-3 py-1.5 rounded-xl border text-[13px] font-bold transition flex items-center gap-1 ${cls}"
+          >
+            <span>${active ? '✓ ' : ''}${escapeHtml(chip.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      updateResetFilterButtonVisibility();
+    }
+
+    function toggleQuickFilter(filterId) {
+      if (activeQuickFilters.has(filterId)) {
+        activeQuickFilters.delete(filterId);
+      } else {
+        activeQuickFilters.add(filterId);
+      }
+      renderQuickChips();
+      renderFacilities();
+    }
+
+    function handleStatusFilterChange(val) {
+      selectedStatusFilter = val;
+      updateResetFilterButtonVisibility();
+      renderFacilities();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      updateResetFilterButtonVisibility();
+      renderFacilities();
+    }
+
+    function resetAllFilters() {
+      selectedCategory = 'all';
+      activeQuickFilters.clear();
+      selectedStatusFilter = 'all';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('statusFilter').value = 'all';
+      renderCategoryPills();
+      renderQuickChips();
+      renderFacilities();
+    }
+
+    function updateResetFilterButtonVisibility() {
+      const hasFilter =
+        selectedCategory !== 'all' ||
+        activeQuickFilters.size > 0 ||
+        selectedStatusFilter !== 'all' ||
+        searchQuery.trim() !== '';
+      const btn = document.getElementById('resetFiltersBtn');
+      if (hasFilter) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    // タグの配色判定
+    function getBadgeStyle(tag) {
+      if (tag.includes('日曜') || tag.includes('年中無休')) {
+        return 'bg-[#EA580C] text-white';
+      }
+      if (tag.includes('井土ヶ谷至近')) {
+        return 'bg-[#2563EB] text-white';
+      }
+      if (tag.includes('最重要') || tag.includes('空き◎') || tag.includes('利用料無料')) {
+        return 'bg-[#0F766E] text-white';
+      }
+      if (tag.includes('小5次男向け')) {
+        return 'bg-purple-600 text-white';
+      }
+      if (tag.includes('送迎あり')) {
+        return 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+      }
+      if (tag.includes('宿泊可')) {
+        return 'bg-indigo-100 text-indigo-900 border border-indigo-300';
+      }
+      if (tag.includes('行動援護') || tag.includes('行動障害')) {
+        return 'bg-amber-100 text-amber-950 border border-amber-300';
+      }
+      if (tag.includes('要運営確認')) {
+        return 'bg-rose-100 text-rose-900 border border-rose-300';
+      }
+      return 'bg-slate-100 text-slate-700 border border-slate-200';
+    }
+
+    // ステータスの背景色
+    function getStatusSelectClass(status) {
+      switch (status) {
+        case '電話済':
+          return 'bg-blue-50 border-blue-300 text-blue-900';
+        case '見学予定':
+          return 'bg-amber-50 border-amber-400 text-amber-950';
+        case '登録済':
+          return 'bg-emerald-50 border-emerald-400 text-emerald-900';
+        case '見送り':
+          return 'bg-slate-200 border-slate-300 text-slate-600';
+        default:
+          return 'bg-slate-50 border-slate-300 text-slate-700';
+      }
+    }
+
+    // 施設一覧カード描画
+    function renderFacilities() {
+      const container = document.getElementById('facilityList');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = FACILITIES.filter(item => {
+        // カテゴリ絞り込み
+        if (selectedCategory !== 'all' && item.cat !== selectedCategory) return false;
+
+        // クイックチップ絞り込み（AND条件）
+        if (activeQuickFilters.has('starred') && !userState.starred[item.id]) return false;
+        if (activeQuickFilters.has('sunday') && !item.flags.includes('sunday')) return false;
+        if (activeQuickFilters.has('near') && !item.flags.includes('near')) return false;
+        if (activeQuickFilters.has('pickup') && !item.flags.includes('pickup')) return false;
+        if (activeQuickFilters.has('stay') && !item.flags.includes('stay')) return false;
+        if (activeQuickFilters.has('brother') && !item.flags.includes('brother')) return false;
+
+        // ステータス絞り込み
+        const currentStatus = userState.statuses[item.id] || '未連絡';
+        if (selectedStatusFilter !== 'all' && currentStatus !== selectedStatusFilter) return false;
+
+        // キーワード検索（名前・住所・タグ・ポイント・メモを検索）
+        if (q) {
+          const memoText = userState.memos[item.id] || '';
+          const haystack = [
+            item.name,
+            item.address,
+            item.catLabel,
+            item.tel,
+            ...item.tags,
+            ...item.points,
+            memoText
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      });
+
+      document.getElementById('resultCount').textContent = filtered.length;
+      updateResetFilterButtonVisibility();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200 space-y-3">
+            <div class="text-base font-bold text-slate-800">条件に一致する施設・窓口が見つかりませんでした</div>
+            <p class="text-sm text-slate-500">絞り込み条件や検索キーワードをゆるめて再度お試しください。</p>
+            <button onclick="resetAllFilters()" class="tap-target px-5 py-2.5 bg-[#0F766E] text-white font-bold text-sm rounded-xl">
+              すべての条件を解除して全51件を表示
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isStarred = !!userState.starred[item.id];
+        const status = userState.statuses[item.id] || '未連絡';
+        const memo = userState.memos[item.id] || '';
+        const isMemoOpen = openMemoIds.has(item.id) || memo.trim().length > 0;
+
+        // バッジ群
+        const badgesHtml = item.tags.map(tag => {
+          return `<span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-md ${getBadgeStyle(tag)}">${escapeHtml(tag)}</span>`;
+        }).join('');
+
+        // ポイント箇条書き
+        const pointsHtml = item.points.map(pt => {
+          return `<li class="flex items-start gap-2"><span class="text-[#0D9488] font-bold mt-0.5 shrink-0">•</span><span>${escapeHtml(pt)}</span></li>`;
+        }).join('');
+
+        // アクションボタン群
+        const actionBtns = [];
+        if (item.tel) {
+          actionBtns.push(`
+            <a href="tel:${item.tel}" class="tap-target flex-1 min-w-[140px] px-3 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-800 active:bg-teal-900 text-white font-bold text-[14px] flex items-center justify-center gap-1.5 shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+              </svg>
+              <span>${escapeHtml(item.tel)}</span>
+            </a>
+          `);
+        }
+        if (item.subTel) {
+          actionBtns.push(`
+            <a href="tel:${item.subTel}" class="tap-target px-3 py-2.5 rounded-xl bg-teal-50 border border-teal-300 text-[#0F766E] font-bold text-[13px] flex items-center justify-center gap-1 transition">
+              <span>別番号 ${escapeHtml(item.subTel)}</span>
+            </a>
+          `);
+        }
+        if (item.url) {
+          actionBtns.push(`
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener" class="tap-target px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-[14px] flex items-center justify-center gap-1 transition">
+              <span>公式サイト</span>
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+              </svg>
+            </a>
+          `);
+        }
+        if (item.mapQuery) {
+          const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery)}`;
+          actionBtns.push(`
+            <a href="${mapUrl}" target="_blank" rel="noopener" class="tap-target px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-[14px] flex items-center justify-center gap-1 transition">
+              <svg class="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              <span>地図</span>
+            </a>
+          `);
+        }
+
+        const starBtnClass = isStarred
+          ? 'bg-amber-400/20 border-amber-400 text-amber-900'
+          : 'bg-slate-50 border-slate-300 text-slate-500 hover:bg-slate-100';
+
+        const cardBorderClass = isStarred
+          ? 'border-2 border-amber-400 shadow-md'
+          : 'border border-slate-200/90 shadow-sm';
+
+        return `
+          <article class="bg-white rounded-2xl p-4 ${cardBorderClass} space-y-3 transition">
+            <!-- 上段：カテゴリ＋特徴バッジ＋★候補ボタン -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-block text-xs font-bold text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                  ${escapeHtml(item.catLabel)}
+                </span>
+                ${badgesHtml}
+              </div>
+              <button
+                onclick="toggleStar(${item.id})"
+                class="tap-target shrink-0 px-3 py-1.5 rounded-xl border font-bold text-xs flex items-center gap-1 transition ${starBtnClass}"
+                aria-label="候補ピン留め"
+              >
+                <span class="${isStarred ? 'text-amber-500 text-base' : 'text-slate-400 text-base'}">★</span>
+                <span>${isStarred ? '候補中' : '候補'}</span>
+              </button>
+            </div>
+
+            <!-- 施設名 -->
+            <h3 class="text-[17px] font-bold text-slate-900 leading-snug">
+              <span class="text-xs font-bold text-slate-400 mr-1">No.${item.id}</span>${escapeHtml(item.name)}
+            </h3>
+
+            <!-- 詳細箇条書き（本文15px確保） -->
+            <ul class="text-[15px] text-slate-700 leading-relaxed space-y-1.5 bg-slate-50/80 rounded-xl p-3 border border-slate-100">
+              ${pointsHtml}
+            </ul>
+
+            <!-- 所在地 -->
+            <div class="text-[13.5px] text-slate-600 flex items-start gap-1.5">
+              <span class="text-slate-400 shrink-0 mt-0.5">📍</span>
+              <span class="break-words">${escapeHtml(item.address)}</span>
+            </div>
+
+            <!-- アクションボタン群 -->
+            ${actionBtns.length > 0 ? `<div class="flex flex-wrap gap-2 pt-0.5">${actionBtns.join('')}</div>` : ''}
+
+            <!-- 下段：連絡ステータス＆メモ開閉 -->
+            <div class="pt-2.5 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-1">
+                  <label for="status-${item.id}" class="text-xs font-bold text-slate-500 shrink-0">状況:</label>
+                  <select
+                    id="status-${item.id}"
+                    onchange="updateFacilityStatus(${item.id}, this.value)"
+                    class="tap-target flex-1 max-w-[170px] text-[13.5px] font-bold rounded-xl border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0D9488] ${getStatusSelectClass(status)}"
+                  >
+                    <option value="未連絡" ${status === '未連絡' ? 'selected' : ''}>未連絡</option>
+                    <option value="電話済" ${status === '電話済' ? 'selected' : ''}>電話済</option>
+                    <option value="見学予定" ${status === '見学予定' ? 'selected' : ''}>見学予定</option>
+                    <option value="登録済" ${status === '登録済' ? 'selected' : ''}>登録済</option>
+                    <option value="見送り" ${status === '見送り' ? 'selected' : ''}>見送り・対象外</option>
+                  </select>
+                </div>
+
+                <button
+                  onclick="toggleMemoBox(${item.id})"
+                  class="tap-target px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1 shrink-0"
+                >
+                  <span>📝 ${memo.trim() ? 'メモあり' : 'メモを書く'}</span>
+                </button>
+              </div>
+
+              <!-- メモ入力欄 -->
+              <div id="memo-wrap-${item.id}" class="${isMemoOpen ? '' : 'hidden'}">
+                <textarea
+                  rows="2"
+                  placeholder="担当者名・空き状況・見学日・気になった点などをメモ（自動保存）"
+                  oninput="updateFacilityMemo(${item.id}, this.value)"
+                  class="w-full p-2.5 rounded-xl bg-amber-50/40 border border-amber-300 text-[15px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0D9488]"
+                >${escapeHtml(memo)}</textarea>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ★候補トグル
+    function toggleStar(id) {
+      userState.starred[id] = !userState.starred[id];
+      if (!userState.starred[id]) delete userState.starred[id];
+      saveState();
+      renderFacilities();
+    }
+
+    // ステータス更新
+    function updateFacilityStatus(id, val) {
+      userState.statuses[id] = val;
+      saveState();
+      renderFacilities();
+    }
+
+    // メモ欄開閉
+    function toggleMemoBox(id) {
+      const wrap = document.getElementById(`memo-wrap-${id}`);
+      if (!wrap) return;
+      if (wrap.classList.contains('hidden')) {
+        wrap.classList.remove('hidden');
+        openMemoIds.add(id);
+        const ta = wrap.querySelector('textarea');
+        if (ta) ta.focus();
+      } else {
+        wrap.classList.add('hidden');
+        openMemoIds.delete(id);
+      }
+    }
+
+    // メモ保存（入力中にリアルタイム自動保存）
+    function updateFacilityMemo(id, val) {
+      if (val.trim() === '') {
+        delete userState.memos[id];
+      } else {
+        userState.memos[id] = val;
+      }
+      saveState();
+    }
+
+    // ==================== タブ2：料金シミュレーター描画 ====================
+    function renderSimulator() {
+      // 時間選択ボタン
+      const btnContainer = document.getElementById('durationButtons');
+      btnContainer.innerHTML = SIM_DURATIONS.map(d => {
+        const active = selectedDuration === d.key;
+        const cls = active
+          ? 'bg-[#0F766E] text-white border-[#0F766E] shadow-sm'
+          : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100';
+        return `
+          <button
+            onclick="selectDuration('${d.key}')"
+            class="tap-target py-2.5 px-2 rounded-xl border font-bold text-[15px] transition ${cls}"
+          >
+            ${d.label}
+          </button>
+        `;
+      }).join('');
+
+      const prices = SIM_PRICES[selectedDuration];
+      const maxVal = 1800; // グラフ最大基準額
+
+      // 時間帯に応じたワンポイントアドバイス
+      const banner = document.getElementById('simAdviceBanner');
+      if (parseFloat(selectedDuration) >= 2.5) {
+        banner.innerHTML = `💡 <strong>${selectedDuration}時間利用のポイント：</strong>2.5時間以上になると、<strong>移動支援（${prices.idou.toLocaleString()}円）が地域活動ホーム一時ケア（${prices.chikatsu.toLocaleString()}円）より割安</strong>になります！さらに日帰り施設預かりの<strong>日中一時支援なら${prices.nicchu.toLocaleString()}円</strong>（＋実費）で最も経済的です。`;
+      } else {
+        banner.innerHTML = `💡 <strong>${selectedDuration}時間利用のポイント：</strong>1〜2時間の短時間預かりなら、受給者証枠を使わない<strong>地域活動ホーム一時ケア（${prices.chikatsu.toLocaleString()}円）</strong>や<strong>日中一時支援（${prices.nicchu.toLocaleString()}円）</strong>が手頃で使いやすい時間帯です。`;
+      }
+
+      const items = [
+        {
+          title: '日中一時支援（1割負担）',
+          tag: '愛の手帳A2で対象・最安水準',
+          tagCls: 'bg-teal-100 text-teal-900',
+          barCls: 'bg-[#0D9488]',
+          price: prices.nicchu,
+          note: parseFloat(selectedDuration) < 4 ? '4時間未満区分（218円）＋食費等実費' : '4〜8時間未満区分（436円）＋食費等実費'
+        },
+        {
+          title: '移動支援（移動介護・個別型1割）',
+          tag: parseFloat(selectedDuration) >= 2.5 ? '2.5時間以降は一時ケアより割安！' : '1対1で休日余暇外出',
+          tagCls: parseFloat(selectedDuration) >= 2.5 ? 'bg-blue-100 text-blue-900' : 'bg-slate-100 text-slate-700',
+          barCls: 'bg-[#2563EB]',
+          price: prices.idou,
+          note: '中1から余暇外出OK（外出時の交通費等は実費）'
+        },
+        {
+          title: '地域活動ホーム 一時ケア',
+          tag: '受給者証枠を消費しない・上限外',
+          tagCls: 'bg-amber-100 text-amber-900',
+          barCls: 'bg-amber-500',
+          price: prices.chikatsu,
+          note: '1時間300円の都度定額（減免制度あり・食費別途）'
+        },
+        {
+          title: '行動援護（R6改定1割目安）',
+          tag: '飛び出し・パニック等の専門同行',
+          tagCls: 'bg-orange-100 text-orange-900',
+          barCls: 'bg-[#EA580C]',
+          price: prices.koudou,
+          note: '月48時間枠・世帯月額上限（一般1で4,600円）の合算対象'
+        }
+      ];
+
+      const cardsContainer = document.getElementById('simCards');
+      cardsContainer.innerHTML = items.map(it => {
+        const widthPct = Math.min(100, Math.max(8, Math.round((it.price / maxVal) * 100)));
+        return `
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="font-bold text-[15px] text-slate-900">${escapeHtml(it.title)}</div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md ${it.tagCls}">${escapeHtml(it.tag)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${it.barCls} rounded-full transition-all duration-300" style="width: ${widthPct}%"></div>
+              </div>
+              <div class="text-lg font-bold text-slate-900 shrink-0 w-24 text-right">
+                ${it.price.toLocaleString()}<span class="text-xs font-medium ml-0.5">円</span>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600">${escapeHtml(it.note)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectDuration(durKey) {
+      selectedDuration = durKey;
+      renderSimulator();
+    }
+
+    // ==================== タブ3：やることチェックリスト描画 ====================
+    function renderTodos() {
+      const container = document.getElementById('todoContainer');
+      let totalCount = 0;
+      let doneCount = 0;
+
+      TODO_PHASES.forEach(p => {
+        p.items.forEach(item => {
+          totalCount++;
+          if (userState.todos[item.id]) doneCount++;
+        });
+      });
+
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+      document.getElementById('todoPercent').textContent = `${pct}%`;
+      document.getElementById('todoFraction').textContent = `${doneCount} / ${totalCount} 完了`;
+      document.getElementById('todoProgressBar').style.width = `${pct}%`;
+
+      container.innerHTML = TODO_PHASES.map(phase => {
+        const itemsHtml = phase.items.map(item => {
+          const checked = !!userState.todos[item.id];
+          const cardCls = checked
+            ? 'bg-teal-50/60 border-teal-300'
+            : 'bg-white border-slate-200';
+          const textCls = checked
+            ? 'line-through text-slate-500'
+            : 'text-slate-800';
+
+          return `
+            <div class="rounded-xl border p-3.5 transition ${cardCls} space-y-2.5">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  ${checked ? 'checked' : ''}
+                  onchange="toggleTodo('${item.id}')"
+                  class="mt-1 w-5 h-5 rounded border-slate-300 text-[#0F766E] focus:ring-[#0D9488] shrink-0"
+                >
+                <span class="text-[15px] font-medium leading-relaxed ${textCls}">
+                  ${escapeHtml(item.text)}
+                </span>
+              </label>
+              ${item.tel ? `
+                <div class="pl-8">
+                  <a href="tel:${item.tel}" class="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-bold hover:bg-teal-100">
+                    <span>📞 ${escapeHtml(item.telLabel)}（${escapeHtml(item.tel)}）</span>
+                  </a>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold bg-[#0F766E] text-white px-2.5 py-0.5 rounded-md">${escapeHtml(phase.badge)}</span>
+              <h3 class="text-[16px] font-bold text-slate-900">${escapeHtml(phase.phase)}</h3>
+            </div>
+            <div class="space-y-2.5">
+              ${itemsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function toggleTodo(todoId) {
+      userState.todos[todoId] = !userState.todos[todoId];
+      if (!userState.todos[todoId]) delete userState.todos[todoId];
+      saveState();
+      renderTodos();
+    }
+
+    // ==================== タブ4：LINE共有テキスト生成・コピー・保存 ====================
+    function generateShareText() {
+      // ★候補またはメモ入力済または連絡済の施設を抽出
+      const picked = FACILITIES.filter(f => {
+        const hasStar = !!userState.starred[f.id];
+        const hasMemo = !!(userState.memos[f.id] && userState.memos[f.id].trim());
+        const status = userState.statuses[f.id] || '未連絡';
+        return hasStar || hasMemo || status !== '未連絡';
+      });
+
+      const lines = [];
+      lines.push('【南区・井土ヶ谷 休日預かり＆支援メモ】');
+      lines.push('（中1長男・愛の手帳A2 ／ 小5次男）');
+      lines.push('');
+
+      if (picked.length > 0) {
+        lines.push(`■ ピックアップした候補・連絡メモ（${picked.length}件）`);
+        picked.forEach((f, idx) => {
+          const starMark = userState.starred[f.id] ? '★' : '・';
+          const status = userState.statuses[f.id] || '未連絡';
+          const memo = (userState.memos[f.id] || '').trim();
+          lines.push(`${idx + 1}. ${starMark}${f.name} [${status}]`);
+          if (f.tel) lines.push(`   TEL: ${f.tel}`);
+          lines.push(`   住所: ${f.address}`);
+          if (f.url) lines.push(`   URL: ${f.url}`);
+          if (memo) lines.push(`   メモ: ${memo}`);
+          lines.push('');
+        });
+      } else {
+        // 初期状態（★候補0件時）は指定の最優先主要連絡先5件をデフォルト出力
+        const defaultIds = [1, 2, 12, 19, 38];
+        lines.push('■ 最優先で連絡・確認する主要5窓口');
+        defaultIds.forEach((id, idx) => {
+          const f = FACILITIES.find(item => item.id === id);
+          if (!f) return;
+          lines.push(`${idx + 1}. ${f.name}`);
+          if (f.tel) lines.push(`   TEL: ${f.tel}`);
+          lines.push(`   ポイント: ${f.points[0]}`);
+          if (f.url) lines.push(`   URL: ${f.url}`);
+          lines.push('');
+        });
+      }
+
+      // チェックリスト進捗
+      let totalTodos = 0;
+      let doneTodos = 0;
+      const nextTodos = [];
+      TODO_PHASES.forEach(p => {
+        p.items.forEach(it => {
+          totalTodos++;
+          if (userState.todos[it.id]) {
+            doneTodos++;
+          } else if (nextTodos.length < 3) {
+            nextTodos.push(it.text);
+          }
+        });
+      });
+
+      lines.push(`■ 準備チェックリスト進捗：${doneTodos}/${totalTodos} 完了`);
+      if (nextTodos.length > 0) {
+        lines.push('▼ 次にやること：');
+        nextTodos.forEach(t => lines.push(`・${t}`));
+      } else {
+        lines.push('・すべての準備ステップが完了しています！');
+      }
+
+      return lines.join('\n');
+    }
+
+    function refreshSharePreview() {
+      const preview = document.getElementById('sharePreview');
+      if (preview) {
+        preview.value = generateShareText();
+      }
+    }
+
+    // クリップボードコピー（iFrame互換のため execCommand フォールバック内蔵）
+    function copyShareText() {
+      const textarea = document.getElementById('sharePreview');
+      if (!textarea) return;
+
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (err) {
+        copied = false;
+      }
+
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textarea.value).then(() => {
+          showToast('LINE・メモ用テキストをコピーしました！');
+        }).catch(() => {
+          showToast('テキストを選択しました。長押しでコピーしてください');
+        });
+        return;
+      }
+
+      // 選択解除してトースト通知
+      window.getSelection().removeAllRanges();
+      showToast('LINE・メモ用テキストをコピーしました！');
+    }
+
+    // トースト通知表示
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // 単体HTMLファイルとしてダウンロード保存
+    function downloadSelfHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'yokohama_minami_care_guide.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('HTMLファイルを保存しました！');
+    }
+
+    // データ初期化確認ボックス表示切替
+    function toggleResetConfirm(show) {
+      const box = document.getElementById('resetConfirmBox');
+      if (show) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function executeResetStorage() {
+      userState = { starred: {}, statuses: {}, memos: {}, todos: {} };
+      openMemoIds.clear();
+      saveState();
+      toggleResetConfirm(false);
+      renderFacilities();
+      renderTodos();
+      refreshSharePreview();
+      showToast('保存データを初期化しました');
+    }
+
+    // 初期イベントセットアップ
+    function initApp() {
+      loadState();
+      updateHeaderStarCount();
+
+      // 検索入力イベント
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        if (searchQuery.length > 0) {
+          clearBtn.classList.remove('hidden');
+        } else {
+          clearBtn.classList.add('hidden');
+        }
+        renderFacilities();
+      });
+
+      renderCategoryPills();
+      renderQuickChips();
+      renderFacilities();
+      renderSimulator();
+      renderTodos();
+      refreshSharePreview();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
